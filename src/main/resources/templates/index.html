@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Controle de Gastos</title>
+    <!-- Tailwind CSS para um visual moderno e limpo -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- HTMX para atualizar a tabela sem recarregar a página inteira (Ação Preventiva) -->
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <div class="max-w-4xl mx-auto my-10 p-6 bg-white rounded-lg shadow-md">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center border-b pb-4">📊 Controle de Gastos Pessoais</h1>
+
+        <!-- FORMULÁRIO DE CADASTRO -->
+        <form hx-post="/lancamentos" 
+              hx-target="#tabela-corpo" 
+              hx-swap="innerHTML"
+              class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 bg-gray-50 p-4 rounded-md border border-gray-200">
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                <input type="text" name="descricao" required placeholder="Ex: Mercado, Salário"
+                       class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
+                <input type="number" name="valor" step="0.01" required placeholder="0.00"
+                       class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+                <select name="tipo" class="w-full p-2 border border-gray-300 rounded bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option th:each="tipo : ${tipos}" th:value="${tipo}" th:text="${tipo}"></option>
+                </select>
+            </div>
+
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold p-2 rounded transition shadow">
+                    ➕ Adicionar
+                </button>
+            </div>
+        </form>
+
+        <!-- TABELA DE LANÇAMENTOS -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-800 text-white uppercase text-xs tracking-wider">
+                        <th class="p-3 rounded-tl">Descrição</th>
+                        <th class="p-3">Valor</th>
+                        <th class="p-3">Tipo</th>
+                        <th class="p-3 text-center rounded-tr">Ações</th>
+                    </tr>
+                </thead>
+                <!-- Fragmento atualizado dinamicamente pelo HTMX -->
+                <tbody id="tabela-corpo" th:fragment="lista-lancamentos">
+                    <tr th:each="l : ${lancamentos}" class="border-b border-gray-200 hover:bg-gray-50 transition">
+                        <td class="p-3 font-medium text-gray-800" th:text="${l.descricao}"></td>
+                        <td class="p-3 font-semibold text-gray-700" th:text="'R$ ' + ${l.valor}"></td>
+                        <td class="p-3">
+                            <span th:text="${l.tipo}" 
+                                  th:class="${l.tipo.name() == 'RECEITA'} ? 'bg-green-100 text-green-800 text-xs px-2 py-1 rounded font-bold' : 'bg-red-100 text-red-800 text-xs px-2 py-1 rounded font-bold'">
+                            </span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <button th:hx-delete="'/lancamentos/' + ${l.id}"
+                                    hx-target="#tabela-corpo"
+                                    hx-swap="innerHTML"
+                                    class="text-red-500 hover:text-red-700 font-medium transition cursor-pointer">
+                                ❌ Excluir
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Mensagem caso a tabela esteja vazia -->
+                    <tr th:if="${#lists.isEmpty(lancamentos)}">
+                        <td colspan="4" class="p-8 text-center text-gray-500 italic">Nenhum lançamento cadastrado ainda.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>
